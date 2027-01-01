@@ -9,17 +9,19 @@ LARGURA_RAQUETE    = LARGURA_TELA/70
 ALTURA_RAQUETE     = ALTURA_TELA/5
 RAIO_BOLA          = 15
 
-VELOCIDADE_BOLA    = 15
-VELOCIDADE_RAQUETE = VELOCIDADE_BOLA * 0.75
+VELOCIDADE_BOLA    = 5
+VELOCIDADE_RAQUETE = VELOCIDADE_BOLA * 3
 FPS                = 60
 
 
 # Cores
 PRETO    = (0, 0, 0)
 BRANCO   = (255, 255, 255)
-VERMELHO = (255, 0, 0)
-VERDE    = (0, 255, 0)
-AZUL     = (0, 0, 255)
+VERMELHO = (200, 0, 0)
+VERDE    = (25, 112, 25)
+AZUL     = (25, 25, 112)
+
+caminho_bolinha = []
 
 class PingPong:
     def __init__(self):
@@ -40,15 +42,15 @@ class PingPong:
                          }
         self.direcao_x  = 1
         self.direcao_y  = 1
-        self.pontucao = 0
+        self.pontuacao = 0
         
         
     def atualiza_tela(self):
         # Fundo da tela
-        self.tela.fill(PRETO) 
+        self.tela.fill(AZUL) 
         
         # Texto pontuação
-        texto = self.fonte.render(f"Pontuação: {0}", True, BRANCO) 
+        texto = self.fonte.render(f"Pontuação: {self.pontuacao}", True, VERDE) 
         self.tela.blit(texto, [LARGURA_TELA/2 - 150, 0])
         
         # Desenha a bola, a direção em x e y mudam se a bolinha colidir com as paredes
@@ -60,7 +62,12 @@ class PingPong:
         
         # Desenha a bolinha na tela
         bolinha_x, bolinha_y = self.bola["x"], self.bola["y"]
+        caminho_bolinha.append([bolinha_x, bolinha_y])
+        # for bolinha in caminho_bolinha:
+        #     pygame.draw.circle(self.tela, VERMELHO, bolinha, RAIO_BOLA)
         pygame.draw.circle(self.tela, VERMELHO, (bolinha_x, bolinha_y), RAIO_BOLA)
+            
+            
         
         # Desenha raquete
         raquete_x = self.raquete["x"]
@@ -89,15 +96,20 @@ class PingPong:
         self.atualiza_tela()
     
     def colisao(self, x, y):
-        if x <= (0+RAIO_BOLA/2) or x >= (LARGURA_TELA-(RAIO_BOLA/2)):
+        if  x >= (LARGURA_TELA-(RAIO_BOLA)):
             self.direcao_x *= (-1)
-        if y <= (0+RAIO_BOLA/2) or y >= (ALTURA_TELA-(RAIO_BOLA/2)):
+        
+        if x <= (self.raquete["x"]+LARGURA_RAQUETE+RAIO_BOLA) and self.raquete["y"] <= self.bola["y"] <=self.raquete["y"] +ALTURA_RAQUETE:
+            self.direcao_x *= (-1)
+            self.pontuacao += 1
+        
+        elif x < (self.raquete["x"]+LARGURA_RAQUETE+RAIO_BOLA):
+            pygame.quit() # encerra o jogo
+            quit() # encerra o python
+        
+        if y <= (0+RAIO_BOLA) or y >= (ALTURA_TELA-(RAIO_BOLA)):
             self.direcao_y *= (-1)
             
-        
-    
-    
-        
         
 if __name__ == "__main__":
     jogo = PingPong()
